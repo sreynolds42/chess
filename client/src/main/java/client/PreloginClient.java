@@ -11,13 +11,13 @@ public class PreloginClient {
     }
 
     // main running loop for the game
-    public void run(){
+    public void run() {
         System.out.println("Welcome to 240 Chess. Type 'help' to get started.");
         Scanner scanner = new Scanner(System.in);
         String userInput = "";
 
         // main internal loop, stops when quit is put in by user
-        while(!userInput.equals("quit")){
+        while (!userInput.equals("quit")) {
             //because theyre not logged in (PRElogin) it says logged out b4 everything
             System.out.print("[LOGGED OUT] >>> ");
             userInput = scanner.nextLine().trim();
@@ -28,8 +28,7 @@ public class PreloginClient {
                 if (!result.equals("quit") && !result.equals("help") && !result.isEmpty()) {
                     System.out.println(result);
                 }
-            }
-            catch (Exception error){
+            } catch (Exception error) {
                 System.out.println(error.getMessage());
             }
         }
@@ -46,25 +45,21 @@ public class PreloginClient {
         if (command.equals("help")) {
             System.out.println(help);
             return "help";
-        }
-        else if (command.equals("register")){
+        } else if (command.equals("register")) {
             return register(tokens);
-        }
-        else if (command.equals("login")){
+        } else if (command.equals("login")) {
             return login(tokens);
-        }
-        else if (command.equals("quit")){
+        } else if (command.equals("quit")) {
             return "quit";
-        }
-        else{
+        } else {
             throw new RuntimeException("Unknown command, valid commands are as follows:\n" + help);
         }
     }
 
     // function to actually register instead of just saying it
     public String register(String[] tokens) {
-        if (tokens.length == 4){
-            try{
+        if (tokens.length == 4) {
+            try {
                 // tries to register with the user pass and email (index 0 is "register")
                 var authData = serverFacade.register(tokens[1], tokens[2], tokens[3]);
                 // makes the token the authData's token and welcomes user
@@ -76,16 +71,16 @@ public class PreloginClient {
                 postloginClient.run();
                 // once this is done running, logs out
                 return ("");
-            } catch (Exception error){
-                return "Registration failed: " + error.getMessage();
+            } catch (Exception error) {
+                return(errorCatcher("Register", error));
             }
         }
         return "Usage: register <USERNAME> <PASSWORD> <EMAIL>";
     }
 
     public String login(String[] tokens) {
-        if (tokens.length == 3){
-            try{
+        if (tokens.length == 3) {
+            try {
                 // tries to log in with the username and password (index 0 is "login")
                 var authData = serverFacade.login(tokens[1], tokens[2]);
                 // makes the token the authData's token and welcomes user
@@ -97,10 +92,29 @@ public class PreloginClient {
                 postloginClient.run();
                 // log out
                 return ("Logout successful");
-            } catch (Exception error){
-                return "Login failed: " + error.getMessage();
+            } catch (Exception error) {
+                return(errorCatcher("Login", error));
             }
         }
         return "Usage: login <USERNAME> <PASSWORD>";
+    }
+
+    // this centralizes error catching
+    private String errorCatcher(String command, Exception error) {
+        if (error.getMessage() == null) {
+            return command + " failed: Unknown error.";
+        }
+
+        if (error.getMessage().contains("400")) {
+            return command + " failed: Invalid request";
+        } else if (error.getMessage().contains("401")) {
+            return command + " failed: Unauthorized";
+        } else if (error.getMessage().contains("403")) {
+            return command + " failed: already taken or invalid";
+        } else if (error.getMessage().contains("500")) {
+            return command + " failed: Internal server error";
+        }
+
+        return command + " failed: " + error.getMessage();
     }
 }

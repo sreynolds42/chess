@@ -102,7 +102,7 @@ public class PostloginClient {
                 serverFacade.createGame(authToken, tokens[1]);
                 return ("Successfully created game " + tokens[1]);
             } catch (Exception error) {
-                return "Failed to create game: " + error.getMessage();
+                return errorCatcher("Game creation", error);
             }
         }
         return "Usage: create <NAME>";
@@ -137,7 +137,7 @@ public class PostloginClient {
             return gameList;
 
         } catch (Exception error) {
-            return "Failed to get list: " + error.getMessage();
+            return errorCatcher("List retrieval", error);
         }
     }
 
@@ -162,7 +162,7 @@ public class PostloginClient {
                 if (!tokens[2].toUpperCase().matches("WHITE") && !tokens[2].toUpperCase().matches("BLACK")) {
                     return "Failed to join game: Color must be white or black";
                 }
-                return "Failed to join game: " + error.getMessage();
+                return errorCatcher("Join", error);
             }
         }
         return "Usage: play <ID> [WHITE|BLACK]";
@@ -181,7 +181,7 @@ public class PostloginClient {
 
                 return ("Successfully joined game " + tokens[1] + " as observer");
             } catch (Exception error) {
-                return "Failed to join game as observer: " + error.getMessage();
+                return errorCatcher("Observe", error);
             }
         }
         return "Usage: observe <ID>";
@@ -194,5 +194,23 @@ public class PostloginClient {
         } catch (Exception error) {
             return "Logout failed: " + error.getMessage();
         }
+    }
+
+    private String errorCatcher(String command, Exception error) {
+        if (error.getMessage() == null) {
+            return command + " failed: Unknown error.";
+        }
+
+        if (error.getMessage().contains("400")) {
+            return command + " failed: Invalid request";
+        } else if (error.getMessage().contains("401")) {
+            return command + " failed: Unauthorized";
+        } else if (error.getMessage().contains("403")) {
+            return command + " failed: already taken or invalid";
+        } else if (error.getMessage().contains("500")) {
+            return command + " failed: Internal server error";
+        }
+
+        return command + " failed: " + error.getMessage();
     }
 }
