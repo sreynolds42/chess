@@ -25,7 +25,7 @@ public class PreloginClient {
             //in order to avoid errors being thrown if the input is garblediegook
             try {
                 String result = evaluate(userInput);
-                if (!result.equals("quit") && !result.equals("help")) {
+                if (!result.equals("quit") && !result.equals("help") && !result.isEmpty()) {
                     System.out.println(result);
                 }
             }
