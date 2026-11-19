@@ -44,7 +44,7 @@ public class Server {
             });
             ws.onMessage(ctx -> ctx.send("WebSocket response: " + ctx.message()));
             ws.onClose(ctx -> System.out.println("WebSocket closed"));
-        })
+        });
     }
 
     private void clear(Context ctx) {
