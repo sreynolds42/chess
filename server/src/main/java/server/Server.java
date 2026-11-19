@@ -42,7 +42,8 @@ public class Server {
                 ctx.enableAutomaticPings();
                 System.out.println("WebSocket connected");
             });
-            ws.onMessage(ctx -> ctx.send("WebSocket response: " + ctx.message()));
+            // put Gson to Jason in here
+            ws.onMessage(ctx -> ctx.send("{\"WebSocket response: \"" + ctx.message() + "\"}"));
             ws.onClose(ctx -> System.out.println("WebSocket closed"));
         });
     }
