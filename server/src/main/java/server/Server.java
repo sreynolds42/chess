@@ -4,6 +4,9 @@ import com.google.gson.Gson;
 import io.javalin.http.Context;
 import java.util.Map;
 import io.javalin.*;
+import io.javalin.websocket.WsMessageContext;
+import io.javalin.websocket.WsMessageHandler;
+import org.jetbrains.annotations.NotNull;
 import service.*;
 import dataaccess.*;
 
@@ -43,9 +46,14 @@ public class Server {
                 System.out.println("WebSocket connected");
             });
             // put Gson to Jason in here
-            ws.onMessage(ctx -> ctx.send("{\"WebSocket response: \"" + ctx.message() + "\"}"));
+            ws.onMessage(this.getWsMessageHandler());
             ws.onClose(ctx -> System.out.println("WebSocket closed"));
         });
+    }
+    @NotNull
+    private void getWsMessageHandler(WsMessageContext ctx){
+        var response = Map.of("response", ctx.message());
+        ctx.send(new Gson().toJson(response));
     }
 
     private void clear(Context ctx) {
@@ -153,4 +161,6 @@ public class Server {
     public void stop() {
         javalin.stop();
     }
+
+
 }
