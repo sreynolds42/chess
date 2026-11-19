@@ -143,9 +143,21 @@ public class PostloginClient {
 
     public String play(String[] tokens) {
         if (tokens.length == 3){
+            if (!tokens[1].matches("\\d+")) {
+                return "Failed to join game: Game ID must be a valid number";
+            }
+            String color = tokens[2].toUpperCase();
+            if (!color.equals("WHITE") && !color.equals("BLACK")) {
+                return "Join failed: Color must be white or black";
+            }
             try {
-                int id = numberedGames.get(Integer.parseInt(tokens[1]) - 1).gameID();
-                String color = tokens[2].toUpperCase();
+                numberedGames = new ArrayList<>(serverFacade.listGames(authToken).games());
+                int index = Integer.parseInt(tokens[1]) - 1;
+                if (index < 0 || index >= numberedGames.size()) {
+                    return "Join failed: Game number does not exist";
+                }
+                // this refreshes the index count even when list isnt piulled up so no oob exceptions happen
+                int id = numberedGames.get(index).gameID();
                 serverFacade.joinGame(authToken, id, color);
 
                 //board drawing -- to be replaced
@@ -155,13 +167,6 @@ public class PostloginClient {
 
                 return ("Successfully joined game " + tokens[1] + " as " + color);
             } catch (Exception error) {
-                // this checks what KIND of error it is
-                if (!tokens[1].matches("\\d+")) {
-                    return "Failed to join game: Game ID must be a valid number";
-                }
-                if (!tokens[2].toUpperCase().matches("WHITE") && !tokens[2].toUpperCase().matches("BLACK")) {
-                    return "Failed to join game: Color must be white or black";
-                }
                 return errorCatcher("Join", error);
             }
         }
@@ -170,9 +175,15 @@ public class PostloginClient {
 
     public String observe(String[] tokens) {
         if (tokens.length == 2){
+            if (!tokens[1].matches("\\d+")) {
+                return "Failed to observe game: Game ID must be a valid number";
+            }
             try {
-                int id = numberedGames.get(Integer.parseInt(tokens[1]) - 1).gameID();
-                serverFacade.joinGame(authToken, id, null);
+                numberedGames = new ArrayList<>(serverFacade.listGames(authToken).games());
+                int index = Integer.parseInt(tokens[1]) - 1;
+                if (index < 0 || index >= numberedGames.size()) {
+                    return "Failed to observe game: Game number does not exist";
+                }
 
                 //board drawing -- to be replaced
                 chess.ChessBoard board = new chess.ChessBoard();

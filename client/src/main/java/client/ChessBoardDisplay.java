@@ -20,11 +20,11 @@ public class ChessBoardDisplay {
         int scaler;
         if (whitePov){
             scaler = 1;
-            System.out.println("    a  b  c  d  e  f  g  h  ");
+            System.out.println("  \u2003a \u2003b\u2003 c \u2003d\u2003 e\u2003 f\u2003 g\u2003 h  ");
         }
         else{
             scaler = -1;
-            System.out.println("    h  g  f  e  d  c  b  a  ");
+            System.out.println("  \u2003h \u2003g\u2003 f \u2003e\u2003 d\u2003 c\u2003 b\u2003 a  ");
         }
 
         // rows
@@ -33,7 +33,7 @@ public class ChessBoardDisplay {
         for (int r = (9 + 7 * scaler) / 2; r != (9 - 9 * scaler) / 2; r -= scaler){
             System.out.print(r + " ");
             // this makes the black
-            boolean isBlack = r % 2 == 0;
+            boolean isBlack = r % 2 != 0 == whitePov;
             // cols with the same logic as rows
             for (int c = (9 - 7 * scaler) / 2; c != (9 + 9 * scaler) / 2; c += scaler){
 
@@ -47,26 +47,26 @@ public class ChessBoardDisplay {
                 isBlack = !isBlack;
                 // gets the piece at r c
                 ChessPiece piece = board.getPiece(new ChessPosition(r, c));
-                System.out.print(squareColor + "\u2003" + pieceChar(piece) + "\u2003" + RESET);
+                System.out.print(squareColor + " " + pieceChar(piece) + " " + RESET);
             }
             System.out.println(" " + r);
         }
 
         if (whitePov){
-            System.out.println("    a  b  c  d  e  f  g  h  ");
+            System.out.println("  \u2003a \u2003b\u2003 c \u2003d\u2003 e\u2003 f\u2003 g\u2003 h  ");
         }
         else{
-            System.out.println("    h  g  f  e  d  c  b  a  ");
+            System.out.println("  \u2003h \u2003g\u2003 f \u2003e\u2003 d\u2003 c\u2003 b\u2003 a  ");
         }
 
     }
     // turns pieces into unicode chars
     private static String pieceChar(ChessPiece piece){
-        String character = "";
+        String character = "\u2003";
 
         // checks for null for an empty space
         if (piece == null){
-            return " ";
+            return "\u2003";
         }
         // looks for piece type and color, and sets the according unicode char
         if (piece.getPieceType() == ChessPiece.PieceType.PAWN) {
