@@ -46,7 +46,7 @@ public class Server {
                 System.out.println("WebSocket connected");
             });
             // put Gson to Jason in here
-            ws.onMessage(this.getWsMessageHandler());
+            ws.onMessage(ctx -> getWsMessageHandler(ctx));
             ws.onClose(ctx -> System.out.println("WebSocket closed"));
         });
     }
