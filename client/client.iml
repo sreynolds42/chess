@@ -15,5 +15,6 @@
     <orderEntry type="library" exported="" name="google.code.gson" level="project" />
     <orderEntry type="library" exported="" name="junit.jupiter" level="project" />
     <orderEntry type="library" exported="" name="mindrot.jbcrypt" level="project" />
+    <orderEntry type="library" exported="" name="glassfish.tyrus.bundles.standalone.client" level="project" />
   </component>
 </module>
