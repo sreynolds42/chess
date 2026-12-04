@@ -1,6 +1,6 @@
 package server.websocket;
 
-import webSocketMessages.Notification;
+import websocket.messages.ServerMessage;
 
 import java.io.IOException;
 import java.util.Map;
