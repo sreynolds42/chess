@@ -162,14 +162,10 @@ public class PostloginClient {
                 // phase 6 implem
                 serverFacade.joinGame(authToken, id, color);
                 GameplayClient client = new GameplayClient(serverFacade.getServerUrl(), authToken, id, color);
+                System.out.println("Successfully joined game " + tokens[1] + " as " + color);
                 client.run();
 
-                //board drawing -- to be replaced
-                //chess.ChessBoard board = new chess.ChessBoard();
-                //board.resetBoard();
-                //ChessBoardDisplay.printDefaultBoard(board, color);
-
-                return ("Successfully joined game " + tokens[1] + " as " + color);
+                return "";
             } catch (Exception error) {
                 return errorCatcher("Join", error);
             }

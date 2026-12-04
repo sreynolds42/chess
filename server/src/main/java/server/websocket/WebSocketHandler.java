@@ -51,6 +51,14 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
 
         try {
             UserGameCommand action = gson.fromJson(ctx.message(), UserGameCommand.class);
+            System.out.println("COMMAND TYPE: " + action.getCommandType());
+            System.out.println("GAME ID: " + action.getGameID());
+            System.out.println("MOVE: " + action.getMove());
+
+            if (action.getMove() != null) {
+                System.out.println("START: " + action.getMove().getStartPosition());
+                System.out.println("END: " + action.getMove().getEndPosition());
+            }
             AuthData auth = authDAO.getAuth(action.getAuthToken());
             GameData game = gameDAO.getGame(action.getGameID());
 
@@ -73,7 +81,14 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
                 resign(ctx, auth, game);
             }
         } catch (Exception error) {
-            errorCatcher(ctx, "Error: " + error.getMessage());
+            String message = error.getMessage();
+
+            if (message == null || message.isBlank()) {
+                message = "Invalid move";
+            }
+
+            errorCatcher(ctx, message);
+            return;
         }
     }
 

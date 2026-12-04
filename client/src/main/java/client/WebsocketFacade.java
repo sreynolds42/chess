@@ -1,5 +1,6 @@
 // FIX THIS
 
+
 package client;
 
 import chess.ChessMove;
@@ -33,7 +34,12 @@ public class WebsocketFacade implements WebSocket.Listener {
     }
 
     public void sendCommand(UserGameCommand command) {
-        socket.sendText(gson.toJson(command), true);
+        String json = gson.toJson(command);
+
+        socket.sendText(json, true).exceptionally(error -> {
+            System.err.println("Failed to send WebSocket message.");
+            return null;
+        });
     }
 
     public void connect(String authToken, int gameID) {
@@ -62,6 +68,7 @@ public class WebsocketFacade implements WebSocket.Listener {
     @Override
     public CompletionStage<?> onText(WebSocket webSocket, CharSequence data, boolean last) {
         String raw = null;
+
         synchronized (messageBuffer) {
             messageBuffer.append(data);
             if (last) {
@@ -69,20 +76,24 @@ public class WebsocketFacade implements WebSocket.Listener {
                 messageBuffer.setLength(0);
             }
         }
+
         if (raw != null) {
-            System.err.println("RAW WS: " + raw);
-            ServerMessage message = gson.fromJson(raw, ServerMessage.class);
-            if (listener != null && message != null) {
-                listener.onMessage(message);
+            try {
+                ServerMessage message = gson.fromJson(raw, ServerMessage.class);
+                if (listener != null && message != null) {
+                    listener.onMessage(message);
+                }
+            } catch (Exception error) {
+                System.err.println("Failed to process server message.");
             }
         }
+
         return WebSocket.Listener.super.onText(webSocket, data, last);
     }
 
     @Override
     public void onError(WebSocket webSocket, Throwable error) {
-        System.err.println("WebSocket error: " + error);
-        error.printStackTrace(System.err);
+        System.err.println("WebSocket connection error.");
         WebSocket.Listener.super.onError(webSocket, error);
     }
 }
