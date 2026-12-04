@@ -1,5 +1,7 @@
 package websocket.commands;
 
+import chess.ChessMove;
+
 import java.util.Objects;
 
 /**
@@ -15,6 +17,9 @@ public class UserGameCommand {
     private final String authToken;
 
     private final Integer gameID;
+
+
+    private ChessMove move;
 
     public UserGameCommand(CommandType commandType, String authToken, Integer gameID) {
         this.commandType = commandType;
@@ -41,6 +46,8 @@ public class UserGameCommand {
         return gameID;
     }
 
+    public ChessMove getMove(){return move;}
+
     @Override
     public boolean equals(Object o) {
         if (this == o) {
@@ -53,6 +60,7 @@ public class UserGameCommand {
                 Objects.equals(getAuthToken(), that.getAuthToken()) &&
                 Objects.equals(getGameID(), that.getGameID());
     }
+
 
     @Override
     public int hashCode() {
