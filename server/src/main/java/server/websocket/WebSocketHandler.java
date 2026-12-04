@@ -37,7 +37,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         connections.remove(ctx);
     }
 
-    private ServerMessage errorCatcher(WsMessageContext ctx, String message) {
+    private void errorCatcher(WsMessageContext ctx, String message) {
         ServerMessage error = new ServerMessage(ServerMessage.ServerMessageType.ERROR);
         error.setError(message);
         connections.send(ctx, error);
@@ -45,29 +45,32 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
 
     @Override
     public void handleMessage(WsMessageContext ctx) {
-        UserGameCommand action = new Gson().fromJson(ctx.message(), UserGameCommand.class);
-        AuthData auth = authDAO.getAuth(command.getAuthToken());
-        GameData game = gameDAO.getGame(command.getGameID());
-
-        if (auth == null){
-            errorCatcher(ctx, "Error: Authentification error ");
-        }
-        if (game == null) {
-            errorCatcher(ctx, "Error: Game not found ");
-            return;
-        }
-        AuthData auth;
-        GameData game;
         try {
-            auth = authDAO.getAuth(command.getAuthToken());
-            game = gameDAO.getGame(command.getGameID());
-    }
+            UserGameCommand action = new Gson().fromJson(ctx.message(), UserGameCommand.class);
+            AuthData auth = authDAO.getAuth(action.getAuthToken());
+            GameData game = gameDAO.getGame(action.getGameID());
 
+            if (auth == null) {
+                errorCatcher(ctx, "Error: Authentication error ");
+                return;
+            }
+            if (game == null) {
+                errorCatcher(ctx, "Error: Game not found ");
+                return;
+            }
 
-    @Override
-    public void handleClose(WsCloseContext ctx) {
-        System.out.println("Websocket closed");
-        leave(new SessionConnection(ctx.session));
+            if (action.getCommandType() == UserGameCommand.CommandType.CONNECT) {
+                connect(ctx, auth, game);
+            } else if (action.getCommandType() == UserGameCommand.CommandType.MAKE_MOVE) {
+                makeMove(ctx, auth, game, action.getMove());
+            } else if (action.getCommandType() == UserGameCommand.CommandType.LEAVE) {
+                leave(ctx, auth, game);
+            } else if (action.getCommandType() == UserGameCommand.CommandType.RESIGN) {
+                resign(ctx, auth, game);
+            }
+        } catch (Exception error) {
+            errorCatcher(ctx, "Error: " + error.getMessage());
+        }
     }
 
     /**
