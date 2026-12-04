@@ -158,12 +158,16 @@ public class PostloginClient {
                 }
                 // this refreshes the index count even when list isnt piulled up so no oob exceptions happen
                 int id = numberedGames.get(index).gameID();
+
+                // phase 6 implem
                 serverFacade.joinGame(authToken, id, color);
+                GameplayClient client = new GameplayClient(serverFacade.getServerUrl(), authToken, id, color);
+                client.run();
 
                 //board drawing -- to be replaced
-                chess.ChessBoard board = new chess.ChessBoard();
-                board.resetBoard();
-                ChessBoardDisplay.printDefaultBoard(board, color);
+                //chess.ChessBoard board = new chess.ChessBoard();
+                //board.resetBoard();
+                //ChessBoardDisplay.printDefaultBoard(board, color);
 
                 return ("Successfully joined game " + tokens[1] + " as " + color);
             } catch (Exception error) {
@@ -184,11 +188,14 @@ public class PostloginClient {
                 if (index < 0 || index >= numberedGames.size()) {
                     return "Failed to observe game: Game number does not exist";
                 }
-
+                // phase 6
+                int id = numberedGames.get(index).gameID();
+                GameplayClient client = new GameplayClient(serverFacade.getServerUrl(), authToken, id, null);
+                client.run();
                 //board drawing -- to be replaced
-                chess.ChessBoard board = new chess.ChessBoard();
-                board.resetBoard();
-                ChessBoardDisplay.printDefaultBoard(board, null);
+                //chess.ChessBoard board = new chess.ChessBoard();
+                //board.resetBoard();
+                //ChessBoardDisplay.printDefaultBoard(board, null);
 
                 return ("Successfully joined game " + tokens[1] + " as observer");
             } catch (Exception error) {
