@@ -72,7 +72,7 @@ public class PreloginClient {
                 // once this is done running, logs out
                 return ("");
             } catch (Exception error) {
-                return(errorCatcher("Register", error));
+                return ErrorManager.formatError("Register", error);
             }
         }
         return "Usage: register <USERNAME> <PASSWORD> <EMAIL>";
@@ -93,28 +93,9 @@ public class PreloginClient {
                 // log out
                 return ("Logout successful");
             } catch (Exception error) {
-                return(errorCatcher("Login", error));
+                return ErrorManager.formatError("Login", error);
             }
         }
         return "Usage: login <USERNAME> <PASSWORD>";
-    }
-
-    // this centralizes error catching
-    private String errorCatcher(String command, Exception error) {
-        if (error.getMessage() == null) {
-            return command + " failed: Unknown error.";
-        }
-
-        if (error.getMessage().contains("400")) {
-            return command + " failed: Invalid request";
-        } else if (error.getMessage().contains("401")) {
-            return command + " failed: Unauthorized";
-        } else if (error.getMessage().contains("403")) {
-            return command + " failed: already taken or invalid";
-        } else if (error.getMessage().contains("500")) {
-            return command + " failed: Internal server error";
-        }
-
-        return command + " failed: " + error.getMessage();
     }
 }
