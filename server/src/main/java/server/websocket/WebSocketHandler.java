@@ -79,18 +79,15 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
 
     }
     private void makeMove(WsMessageContext ctx, AuthData auth, GameData game, ChessMove move){
-        if(resignedGames.contains(game)){
+        if(resignedGames.contains(game.gameID())){
             errorCatcher(ctx, "Error: Game already ended");
+            return;
         }
     }
     private void leave(WsMessageContext ctx, AuthData auth, GameData game){
         if(auth.username().equals(game.whiteUsername())){
             try {
                 gameDAO.updateGame(new GameData(game.gameID(), null, game.blackUsername(), game.gameName(), game.game()));
-                connections.remove(ctx);
-                ServerMessage notification = new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION);
-                notification.setMsg(String.format("%s left the game", auth.username()));
-                connections.broadcastAll(game.gameID(), ctx, notification);
             } catch (DataAccessException error) {
                 throw new RuntimeException("Error: Leave failed");
             }
@@ -98,15 +95,17 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         else if(auth.username().equals(game.blackUsername())){
             try {
                 gameDAO.updateGame(new GameData(game.gameID(), game.whiteUsername(), null, game.gameName(), game.game()));
-                connections.remove(ctx);
-                ServerMessage notification = new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION);
-                notification.setMsg(String.format("%s left the game", auth.username()));
-                connections.broadcastAll(game.gameID(), ctx, notification);
             } catch (DataAccessException error) {
                 throw new RuntimeException("Error: Leave failed");
             }
         }
+
+        connections.remove(ctx);
+        ServerMessage notification = new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION);
+        notification.setMsg(String.format("%s left the game", auth.username()));
+        connections.broadcastAll(game.gameID(), ctx, notification);
     }
+
     private void resign(WsMessageContext ctx, AuthData auth, GameData game) {
         if (auth.username().equals(game.whiteUsername())) {
             if (resignedGames.contains(game.gameID())) {
