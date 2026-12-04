@@ -28,6 +28,11 @@ public class ChessMove {
     }
 
     @Override
+    public String toString() {
+        return startPosition + " -> " + endPosition;
+    }
+
+    @Override
     public boolean equals(Object o) {
         if (this == o) {
             return true;

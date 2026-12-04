@@ -168,7 +168,6 @@ public class GameplayClient implements WebsocketFacade.ServerMessageListener {
 
     @Override
     public void onMessage(ServerMessage message) {
-
         if (message.getServerMessageType() == ServerMessage.ServerMessageType.LOAD_GAME) {
 
             currentGame = message.getGame();
@@ -181,25 +180,17 @@ public class GameplayClient implements WebsocketFacade.ServerMessageListener {
                 );
             }
 
-            // Allow the input loop to begin after the initial board arrives
             initialGameLoaded.countDown();
 
         } else if (message.getServerMessageType() == ServerMessage.ServerMessageType.ERROR) {
 
-            System.out.println("\n" + message.getError());
-
-            if (resigned) {
-                resignationResponse.countDown();
-            }
+            System.out.println("\n" + message.getMsg());
+            System.out.print("[IN GAME] >>> ");
 
         } else if (message.getServerMessageType() == ServerMessage.ServerMessageType.NOTIFICATION) {
 
             System.out.println("\n" + message.getMsg());
-
-            if (resigned && message.getMsg() != null &&
-                    message.getMsg().contains("resigned the game")) {
-                resignationResponse.countDown();
-            }
+            System.out.print("[IN GAME] >>> ");
         }
     }
 

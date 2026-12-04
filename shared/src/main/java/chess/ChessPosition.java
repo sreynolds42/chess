@@ -21,6 +21,12 @@ public class ChessPosition {
     }
 
     @Override
+    public String toString() {
+        char column = (char) ('a' + col - 1);
+        return "" + column + row;
+    }
+
+    @Override
     public boolean equals(Object o) {
         if (this == o) {
             return true;
