@@ -72,4 +72,17 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
             errorCatcher(ctx, "Error: " + error.getMessage());
         }
     }
+
+    private void connect(){
+
+    }
+    private void makeMove(){
+
+    }
+    private void leave(){
+
+    }
+    private void resign(){
+
+    }
 }
