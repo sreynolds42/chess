@@ -111,7 +111,7 @@ public class GameplayClient implements WebsocketFacade.ServerMessageListener {
                 }
 
                 running = false;
-                return "Resignation sent. Returning to menu.";
+                return "Returning to menu.";
             }
 
             return "Resign cancelled.";
@@ -183,14 +183,29 @@ public class GameplayClient implements WebsocketFacade.ServerMessageListener {
             initialGameLoaded.countDown();
 
         } else if (message.getServerMessageType() == ServerMessage.ServerMessageType.ERROR) {
+            String error = message.getError();
 
-            System.out.println("\n" + message.getMsg());
-            System.out.print("[IN GAME] >>> ");
+            if (error == null) {
+                error = "Unknown server error.";
+            }
+
+            System.out.println("\n" + error);
+
+            if (resigned) {
+                resigned = false;
+                resignationResponse.countDown();
+            }
 
         } else if (message.getServerMessageType() == ServerMessage.ServerMessageType.NOTIFICATION) {
 
             System.out.println("\n" + message.getMsg());
-            System.out.print("[IN GAME] >>> ");
+
+            if (resigned && message.getMsg() != null
+                    && message.getMsg().contains("resigned the game")) {
+                resignationResponse.countDown();
+            } else {
+                System.out.print("[IN GAME] >>> ");
+            }
         }
     }
 
