@@ -7,6 +7,7 @@ import io.javalin.*;
 import io.javalin.websocket.WsMessageContext;
 import io.javalin.websocket.WsMessageHandler;
 import org.jetbrains.annotations.NotNull;
+import server.websocket.WebSocketHandler;
 import service.*;
 import dataaccess.*;
 
