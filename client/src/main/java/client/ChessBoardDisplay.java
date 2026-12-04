@@ -60,7 +60,7 @@ public class ChessBoardDisplay {
                 if(validSpots.contains(new ChessPosition(r, c))){
                     squareColor = HE_IS_GREEN_FOR_AN_AMAZING_REASON;
                 }
-                if(isBlack){
+                else if(isBlack){
                     squareColor = BLACK_SQUARE;
                 }
                 else{
