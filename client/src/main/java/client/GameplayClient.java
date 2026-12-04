@@ -59,7 +59,9 @@ public class GameplayClient implements WebsocketFacade.ServerMessageListener {
             return helpText;
         } else if (cmd.equals("redraw")) {
             if (currentGame != null && currentGame.getBoard() != null) {
-                ChessBoardDisplay.printDefaultBoard(currentGame.getBoard(), playerColor);
+                ChessBoardDisplay.printDefaultBoard(currentGame.getBoard(), playerColor, null);
+            } else {
+                return "No game state loaded yet.";
             }
             return "";
         } else if (cmd.equals("leave")) {
@@ -104,7 +106,10 @@ public class GameplayClient implements WebsocketFacade.ServerMessageListener {
                 return "Invalid square or no game loaded.";
             }
             Collection<ChessMove> legalMoves = currentGame.validMoves(pos);
-            return "Legal moves from " + tokens[1].toLowerCase() + ": " + (legalMoves == null ? "none" : legalMoves);
+            if (currentGame.getBoard() != null) {
+                ChessBoardDisplay.printDefaultBoard(currentGame.getBoard(), playerColor, legalMoves);
+            }
+            return "Legal moves from " + tokens[1].toLowerCase() + ": " + (legalMoves == null || legalMoves.isEmpty() ? "none" : legalMoves);
         } else {
             return "Unknown command.\n" + helpText;
         }
@@ -116,7 +121,7 @@ public class GameplayClient implements WebsocketFacade.ServerMessageListener {
             this.currentGame = message.getGame();
             System.out.println();
             if (currentGame != null && currentGame.getBoard() != null) {
-                ChessBoardDisplay.printDefaultBoard(currentGame.getBoard(), playerColor);
+                ChessBoardDisplay.printDefaultBoard(currentGame.getBoard(), playerColor, null);
             }
             System.out.print("[IN GAME] >>> ");
         } else if (message.getServerMessageType() == ServerMessage.ServerMessageType.NOTIFICATION) {
