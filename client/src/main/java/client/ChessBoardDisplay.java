@@ -11,6 +11,7 @@ public class ChessBoardDisplay {
     private static final String RESET = "\u001B[0m";
     private static final String WHITE_SQUARE = "\u001B[47m";
     private static final String BLACK_SQUARE = "\u001B[100m";
+    private static final String VALID_SQUARE = "\u001B[48;2;85;214;154m";
     // \u2003 is emspace
 
 
@@ -56,6 +57,9 @@ public class ChessBoardDisplay {
             for (int c = (9 - 7 * scaler) / 2; c != (9 + 9 * scaler) / 2; c += scaler){
 
                 String squareColor;
+                if(validSpots.contains(new ChessPosition(r, c))){
+                    squareColor =
+                }
                 if(isBlack){
                     squareColor = BLACK_SQUARE;
                 }
