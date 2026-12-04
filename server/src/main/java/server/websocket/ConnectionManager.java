@@ -72,7 +72,7 @@ public class ConnectionManager {
         }
         String msg = GSON.toJson(message);
         for (WsContext connection : set) {
-            if (connection.equals(excludeConnection)) {
+            if (excludeConnection != null && connection.equals(excludeConnection)) {
                 continue;
             }
             if (!connection.session.isOpen()) {

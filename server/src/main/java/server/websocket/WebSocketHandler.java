@@ -47,6 +47,8 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
 
     @Override
     public void handleMessage(WsMessageContext ctx) {
+        System.out.println("WEBSOCKET MESSAGE RECEIVED: " + ctx.message());
+
         try {
             UserGameCommand action = gson.fromJson(ctx.message(), UserGameCommand.class);
             AuthData auth = authDAO.getAuth(action.getAuthToken());
@@ -77,6 +79,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
 
     // actions
     private void connect(WsMessageContext ctx, AuthData auth, GameData game){
+        System.out.println("CONNECT METHOD REACHED");
         connections.add(ctx, auth.username(), game.gameID());
 
         ServerMessage loadGame = new ServerMessage(ServerMessage.ServerMessageType.LOAD_GAME);
