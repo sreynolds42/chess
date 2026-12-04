@@ -1,9 +1,12 @@
 package server.websocket;
 
+import io.javalin.websocket.WsContext;
+import com.google.gson.Gson;
 import websocket.messages.ServerMessage;
 
 import java.io.IOException;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -11,37 +14,67 @@ import java.util.concurrent.ConcurrentHashMap;
  * Broadcasting is best effort: a failed connection is dropped and never stops the others.
  */
 public class ConnectionManager {
-    private final Map<Connection, String> visitors = new ConcurrentHashMap<>();
+    private static final Gson GSON = new Gson();
+    private final Map<WsContext, String> visitors = new ConcurrentHashMap<>();
+    private final Map<WsContext, Integer> games = new ConcurrentHashMap<>();
+    private final Map<Integer, Set<WsContext>> gameConnections = new ConcurrentHashMap<>();
 
-    public void add(Connection connection, String visitorName) {
+    public void add(WsContext connection, String visitorName, int id) {
         visitors.put(connection, visitorName);
+        games.put(connection, id);
+        Set<WsContext> set = gameConnections.get(id);
+        if (set == null) {
+            set = ConcurrentHashMap.newKeySet();
+            gameConnections.put(id, set);
+        }
+        set.add(connection);
     }
 
     /**
      * @return the visitor's name, or null if the connection never entered
      */
-    public String remove(Connection connection) {
+    public String remove(WsContext connection) {
+        Integer gameID = games.remove(connection);
+        if (gameID != null) {
+            Set<WsContext> set = gameConnections.get(gameID);
+            if (set != null) {
+                set.remove(connection);
+                if (set.isEmpty()) {
+                    gameConnections.remove(gameID);
+                }
+            }
+        }
         return visitors.remove(connection);
     }
 
-    public void broadcastAll(Notification notification) {
-        broadcastAll(null, notification);
+    public void send(WsContext connection, ServerMessage message) {
+        if (connection.session.isOpen()) {
+            connection.send(GSON.toJson(message));
+        }
     }
 
-    public void broadcastAll(Connection excludeConnection, Notification notification) {
-        String msg = notification.toJson();
-        for (Connection connection : visitors.keySet()) {
+    public void broadcastAll(int id, ServerMessage message) {
+        broadcastAll(id, null, message);
+    }
+
+    public void broadcastAll(int id, WsContext excludeConnection, ServerMessage message) {
+        Set<WsContext> set = gameConnections.get(id);
+        if (set == null) {
+            return;
+        }
+        String msg = GSON.toJson(message);
+        for (WsContext connection : set) {
             if (connection.equals(excludeConnection)) {
                 continue;
             }
-            if (!connection.isOpen()) {
-                visitors.remove(connection);
+            if (!connection.session.isOpen()) {
+                remove(connection);
                 continue;
             }
             try {
                 connection.send(msg);
-            } catch (IOException ex) {
-                visitors.remove(connection);
+            } catch (Exception ex) {
+                remove(connection);
             }
         }
     }
