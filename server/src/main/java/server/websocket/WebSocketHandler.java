@@ -16,6 +16,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
     private final ConnectionManager connections;
     private final AuthDAO authDAO;
     private final GameDAO gameDAO;
+    private final Gson gson = ConnectionManager.createGson();
     private final Set<Integer> resignedGames = ConcurrentHashMap.newKeySet();
 
     public WebSocketHandler(ConnectionManager connections, AuthDAO authDAO, GameDAO gameDAO) {
@@ -47,7 +48,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
     @Override
     public void handleMessage(WsMessageContext ctx) {
         try {
-            UserGameCommand action = new Gson().fromJson(ctx.message(), UserGameCommand.class);
+            UserGameCommand action = gson.fromJson(ctx.message(), UserGameCommand.class);
             AuthData auth = authDAO.getAuth(action.getAuthToken());
             GameData game = gameDAO.getGame(action.getGameID());
 
@@ -76,7 +77,6 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
 
     // actions
     private void connect(WsMessageContext ctx, AuthData auth, GameData game){
-        //FIX THIS ONE
         connections.add(ctx, auth.username(), game.gameID());
 
         ServerMessage loadGame = new ServerMessage(ServerMessage.ServerMessageType.LOAD_GAME);
@@ -95,8 +95,8 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         notification.setMsg(String.format("%s joined the game as %s", auth.username(), role));
         connections.broadcastAll(game.gameID(), ctx, notification);
     }
+
     private void makeMove(WsMessageContext ctx, AuthData auth, GameData game, ChessMove move){
-        //FIX THIS ONE TOO
         if(resignedGames.contains(game.gameID())){
             errorCatcher(ctx, "Error: Game already ended");
             return;
@@ -165,6 +165,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
             connections.broadcastAll(game.gameID(), null, statusNotification);
         }
     }
+
     private void leave(WsMessageContext ctx, AuthData auth, GameData game){
         if(auth.username().equals(game.whiteUsername())){
             try {
