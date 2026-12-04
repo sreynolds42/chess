@@ -54,7 +54,7 @@ public class ConnectionManager {
     }
 
     public void send(WsContext connection, ServerMessage message) {
-        if (connection.session.isOpen()) {
+        if (connection != null && connection.session != null && connection.session.isOpen()) {
             String json = GSON.toJson(message);
             System.out.println("SENDING: " + json);
             connection.send(json);
@@ -72,10 +72,13 @@ public class ConnectionManager {
         }
         String msg = GSON.toJson(message);
         for (WsContext connection : set) {
+            if (connection == null) {
+                continue;
+            }
             if (excludeConnection != null && connection.equals(excludeConnection)) {
                 continue;
             }
-            if (!connection.session.isOpen()) {
+            if (connection.session == null || !connection.session.isOpen()) {
                 remove(connection);
                 continue;
             }

@@ -1,3 +1,5 @@
+// FIX THIS
+
 package client;
 
 import chess.ChessMove;
@@ -9,7 +11,7 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.WebSocket;
 import java.util.concurrent.CompletionStage;
-// FIX THIS ONE !!!!
+
 public class WebsocketFacade implements WebSocket.Listener {
 
     public interface ServerMessageListener {
@@ -59,15 +61,28 @@ public class WebsocketFacade implements WebSocket.Listener {
 
     @Override
     public CompletionStage<?> onText(WebSocket webSocket, CharSequence data, boolean last) {
-        messageBuffer.append(data);
-        if (last) {
-            String raw = messageBuffer.toString();
-            messageBuffer.setLength(0);
+        String raw = null;
+        synchronized (messageBuffer) {
+            messageBuffer.append(data);
+            if (last) {
+                raw = messageBuffer.toString();
+                messageBuffer.setLength(0);
+            }
+        }
+        if (raw != null) {
+            System.err.println("RAW WS: " + raw);
             ServerMessage message = gson.fromJson(raw, ServerMessage.class);
             if (listener != null && message != null) {
                 listener.onMessage(message);
             }
         }
         return WebSocket.Listener.super.onText(webSocket, data, last);
+    }
+
+    @Override
+    public void onError(WebSocket webSocket, Throwable error) {
+        System.err.println("WebSocket error: " + error);
+        error.printStackTrace(System.err);
+        WebSocket.Listener.super.onError(webSocket, error);
     }
 }
