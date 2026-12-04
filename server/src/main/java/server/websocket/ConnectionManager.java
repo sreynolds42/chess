@@ -55,7 +55,9 @@ public class ConnectionManager {
 
     public void send(WsContext connection, ServerMessage message) {
         if (connection.session.isOpen()) {
-            connection.send(GSON.toJson(message));
+            String json = GSON.toJson(message);
+            System.out.println("SENDING: " + json);
+            connection.send(json);
         }
     }
 

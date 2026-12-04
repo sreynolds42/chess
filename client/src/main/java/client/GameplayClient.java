@@ -1,4 +1,137 @@
+//FIX THIS ONE!
+
 package client;
 
-public class GameplayClient {
+import chess.*;
+import websocket.messages.ServerMessage;
+
+import java.util.Collection;
+import java.util.Scanner;
+
+public class GameplayClient implements WebsocketFacade.ServerMessageListener {
+
+    private final WebsocketFacade ws;
+    private final String authToken;
+    private final int gameID;
+    private final String playerColor; // "WHITE", "BLACK", or null (observer)
+    private ChessGame currentGame;
+    private boolean running = true;
+
+    public GameplayClient(String serverUrl, String authToken, int gameID, String playerColor) throws Exception {
+        this.authToken = authToken;
+        this.gameID = gameID;
+        this.playerColor = playerColor;
+        this.ws = new WebsocketFacade(serverUrl, this);
+        this.ws.connect(authToken, gameID);
+    }
+
+    public void run() {
+        Scanner scanner = new Scanner(System.in);
+        while (running) {
+            System.out.print("[IN GAME] >>> ");
+            String line = scanner.nextLine().trim();
+            if (line.isEmpty()) {
+                continue;
+            }
+            System.out.println(evaluate(line));
+        }
+    }
+
+    public String evaluate(String input) {
+        String[] tokens = input.split("\\s+");
+        String cmd = tokens[0].toLowerCase();
+        String helpText =
+                "help - list available commands\n" +
+                        "redraw - redraw the chess board\n" +
+                        "leave - leave the game and return to menu\n" +
+                        "move <FROM> <TO> [PROMOTION] - make a move (e.g. move e2 e4)\n" +
+                        "resign - forfeit the game\n" +
+                        "highlight <SQUARE> - show legal moves for a piece (e.g. highlight e2)";
+
+        if (cmd.equals("help")) {
+            return helpText;
+        } else if (cmd.equals("redraw")) {
+            if (currentGame != null) {
+                ChessBoardDisplay.printDefaultBoard(currentGame.getBoard(), playerColor);
+            }
+            return "";
+        } else if (cmd.equals("leave")) {
+            ws.leave(authToken, gameID);
+            running = false;
+            return "Left the game.";
+        } else if (cmd.equals("resign")) {
+            Scanner confirmScanner = new Scanner(System.in);
+            System.out.print("Are you sure you want to resign? (yes/no): ");
+            String answer = confirmScanner.nextLine().trim().toLowerCase();
+            if (answer.equals("yes") || answer.equals("y")) {
+                ws.resign(authToken, gameID);
+                return "Resignation sent.";
+            }
+            return "Resign cancelled.";
+        } else if (cmd.equals("move")) {
+            if (tokens.length < 3 || tokens.length > 4) {
+                return "Usage: move <FROM> <TO> [QUEEN|ROOK|BISHOP|KNIGHT]";
+            }
+            ChessPosition start = parseSquare(tokens[1]);
+            ChessPosition end = parseSquare(tokens[2]);
+            ChessPiece.PieceType promo = tokens.length == 4 ? parsePromotion(tokens[3]) : null;
+            if (start == null || end == null) {
+                return "Invalid square. Use algebraic notation like e2 e4.";
+            }
+            ws.makeMove(authToken, gameID, new ChessMove(start, end, promo));
+            return "";
+        } else if (cmd.equals("highlight")) {
+            if (tokens.length != 2) {
+                return "Usage: highlight <SQUARE>";
+            }
+            ChessPosition pos = parseSquare(tokens[1]);
+            if (pos == null || currentGame == null) {
+                return "Invalid square or no game loaded.";
+            }
+            Collection<ChessMove> legalMoves = currentGame.validMoves(pos);
+            return "Legal moves from " + tokens[1].toLowerCase() + ": " + (legalMoves == null ? "none" : legalMoves);
+        } else {
+            return "Unknown command.\n" + helpText;
+        }
+    }
+
+    @Override
+    public void onMessage(ServerMessage message) {
+        if (message.getServerMessageType() == ServerMessage.ServerMessageType.LOAD_GAME) {
+            this.currentGame = message.getGame();
+            System.out.println();
+            if (currentGame != null) {
+                ChessBoardDisplay.printDefaultBoard(currentGame.getBoard(), playerColor);
+            }
+            System.out.print("[IN GAME] >>> ");
+        } else if (message.getServerMessageType() == ServerMessage.ServerMessageType.NOTIFICATION) {
+            System.out.println("\n[NOTIFICATION] " + message.getMsg());
+            System.out.print("[IN GAME] >>> ");
+        } else if (message.getServerMessageType() == ServerMessage.ServerMessageType.ERROR) {
+            System.out.println("\n[ERROR] " + message.getError());
+            System.out.print("[IN GAME] >>> ");
+        }
+    }
+
+    private ChessPosition parseSquare(String sq) {
+        if (sq == null || sq.length() != 2) {
+            return null;
+        }
+        int col = sq.toLowerCase().charAt(0) - 'a' + 1;
+        int row = sq.charAt(1) - '0';
+        if (col < 1 || col > 8 || row < 1 || row > 8) {
+            return null;
+        }
+        return new ChessPosition(row, col);
+    }
+
+    private ChessPiece.PieceType parsePromotion(String piece) {
+        return switch (piece.toUpperCase()) {
+            case "QUEEN", "Q" -> ChessPiece.PieceType.QUEEN;
+            case "ROOK", "R" -> ChessPiece.PieceType.ROOK;
+            case "BISHOP", "B" -> ChessPiece.PieceType.BISHOP;
+            case "KNIGHT", "N" -> ChessPiece.PieceType.KNIGHT;
+            default -> null;
+        };
+    }
 }
