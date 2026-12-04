@@ -18,6 +18,8 @@ public class Server {
     private final GameDAO gameDAO = new SQLGameDAO();
     private final UserService userService = new UserService(userDAO, authDAO, gameDAO);
     private final GameService gameService = new GameService(authDAO, gameDAO);
+    // for resigning errors
+    private WebSocketHandler webSocketHandler;
 
     public Server() {
 
@@ -41,8 +43,7 @@ public class Server {
 
         // WebSocket setup
         ConnectionManager connections = new ConnectionManager();
-        WebSocketHandler webSocketHandler =
-                new WebSocketHandler(connections, authDAO, gameDAO);
+        webSocketHandler = new WebSocketHandler(connections, authDAO, gameDAO);
 
         javalin.ws("/ws", ws -> {
             ws.onConnect(webSocketHandler::handleConnect);
@@ -52,8 +53,12 @@ public class Server {
     }
 
     private void clear(Context ctx) {
+        // FIX this
         try {
             userService.clear();
+            if (webSocketHandler != null) {
+                webSocketHandler.clearResignedGames();
+            }
             ctx.status(200);
         } catch (Exception e) {
             handleException(ctx, e);

@@ -218,4 +218,8 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
             errorCatcher(ctx, "Error: only players can resign");
         }
     }
+    // so that games arent saved as resigned
+    public void clearResignedGames() {
+        resignedGames.clear();
+    }
 }
