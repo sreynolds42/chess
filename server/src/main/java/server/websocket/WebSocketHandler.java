@@ -72,11 +72,4 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
             errorCatcher(ctx, "Error: " + error.getMessage());
         }
     }
-
-    /**
-     * Used by both an explicit EXIT and a dropped socket. The name comes from the
-     * recorded ENTER rather than the client, and nothing is announced for a
-     * connection that never entered or has already left.
-     */
-
 }
