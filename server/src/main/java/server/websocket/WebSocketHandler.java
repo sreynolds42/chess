@@ -81,6 +81,10 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
 
         ServerMessage loadGame = new ServerMessage(ServerMessage.ServerMessageType.LOAD_GAME);
         loadGame.setGame(game.game());
+
+        System.out.println("TYPE: " + loadGame.getServerMessageType());
+        System.out.println("JSON: " + gson.toJson(loadGame));
+
         connections.send(ctx, loadGame);
 
         String role = "observer";
