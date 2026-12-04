@@ -1,5 +1,6 @@
 package server.websocket;
 
+import chess.ChessMove;
 import com.google.gson.Gson;
 import dataaccess.*;
 import io.javalin.websocket.*;
@@ -73,16 +74,16 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         }
     }
 
-    private void connect(){
+    private void connect(WsMessageContext ctx, AuthData auth, GameData game){
 
     }
-    private void makeMove(){
+    private void makeMove(WsMessageContext ctx, AuthData auth, GameData game, ChessMove move){
 
     }
-    private void leave(){
+    private void leave(WsMessageContext ctx, AuthData auth, GameData game){
 
     }
-    private void resign(){
+    private void resign(WsMessageContext ctx, AuthData auth, GameData game){
 
     }
 }
