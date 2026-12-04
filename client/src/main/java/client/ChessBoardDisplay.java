@@ -13,8 +13,13 @@ public class ChessBoardDisplay {
     private static final String BLACK_SQUARE = "\u001B[100m";
     // \u2003 is emspace
 
-    // this is the highlighted board when the player selected a piece to show moves n stuff
-    public static void printSelectionBoard(ChessBoard board, String playerColor, ChessPosition spot, Collection<ChessMove> legalMoves){
+
+    public static void printDefaultBoard(ChessBoard board, String playerColor){
+        printDefaultBoard(board, playerColor, null);
+    }
+    public static void printDefaultBoard(ChessBoard board, String playerColor, Collection<ChessMove> legalMoves){
+        //valid move highlighter
+        // this is the highlighted board when the player selected a piece to show moves n stuff
         Collection<ChessPosition> validSpots = new HashSet<>();
         if(legalMoves != null){
             for (ChessMove potMove : legalMoves){
@@ -23,14 +28,6 @@ public class ChessBoardDisplay {
                 }
             }
         }
-        printBoard(board, playerColor, spot, validSpots);
-
-    }
-
-    public static void printDefaultBoard(ChessBoard board, String playerColor){
-        printDefaultBoard(board, playerColor, null);
-    }
-    public static void printDefaultBoard(ChessBoard board, String playerColor, Collection<ChessMove> legalMoves){
         //perspective determiner
         boolean whitePov = true;
         if (playerColor != null && playerColor.toLowerCase().equals("black")){
