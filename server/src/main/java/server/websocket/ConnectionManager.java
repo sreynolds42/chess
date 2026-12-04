@@ -1,23 +1,35 @@
 package server.websocket;
 
-import io.javalin.websocket.WsContext;
+import chess.*;
 import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import io.javalin.websocket.WsContext;
 import websocket.messages.ServerMessage;
 
-import java.io.IOException;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Tracks which visitor is on each connection and broadcasts notifications to them.
- * Broadcasting is best effort: a failed connection is dropped and never stops the others.
+ - Tracks which visitor is on each connection and broadcasts notifications to them.
+ - Broadcasting is best effort: a failed connection is dropped and never stops the others.
  */
 public class ConnectionManager {
-    private static final Gson GSON = new Gson();
+    private static final Gson GSON = createGson();
     private final Map<WsContext, String> visitors = new ConcurrentHashMap<>();
     private final Map<WsContext, Integer> games = new ConcurrentHashMap<>();
     private final Map<Integer, Set<WsContext>> gameConnections = new ConcurrentHashMap<>();
+
+    public static Gson createGson() {
+        GsonBuilder builder = new GsonBuilder();
+        builder.registerTypeAdapter(ChessGame.class, (com.google.gson.JsonDeserializer<ChessGame>) (json, type, ctx) ->
+                ctx.deserialize(json, ChessGame.class));
+        builder.registerTypeAdapter(ChessBoard.class, (com.google.gson.JsonDeserializer<ChessBoard>) (json, type, ctx) ->
+                ctx.deserialize(json, ChessBoard.class));
+        builder.registerTypeAdapter(ChessPiece.class, (com.google.gson.JsonDeserializer<ChessPiece>) (json, type, ctx) ->
+                ctx.deserialize(json, ChessPiece.class));
+        return builder.create();
+    }
 
     public void add(WsContext connection, String visitorName, int id) {
         visitors.put(connection, visitorName);
@@ -31,7 +43,7 @@ public class ConnectionManager {
     }
 
     /**
-     * @return the visitor's name, or null if the connection never entered
+     - @return the visitor's name, or null if the connection never entered
      */
     public String remove(WsContext connection) {
         Integer gameID = games.remove(connection);
