@@ -88,6 +88,9 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
             try {
                 gameDAO.updateGame(new GameData(game.gameID(), null, game.blackUsername(), game.gameName(), game.game()));
                 connections.remove(ctx);
+                ServerMessage notification = new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION);
+                notification.setMsg(String.format("%s left the game", auth.username()));
+                connections.broadcastAll(game.gameID(), ctx, notification);
             } catch (DataAccessException error) {
                 throw new RuntimeException("Error: Leave failed");
             }
@@ -96,17 +99,16 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
             try {
                 gameDAO.updateGame(new GameData(game.gameID(), game.whiteUsername(), null, game.gameName(), game.game()));
                 connections.remove(ctx);
+                ServerMessage notification = new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION);
+                notification.setMsg(String.format("%s left the game", auth.username()));
+                connections.broadcastAll(game.gameID(), ctx, notification);
             } catch (DataAccessException error) {
                 throw new RuntimeException("Error: Leave failed");
             }
         }
-
-        ServerMessage notification = new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION);
-        notification.setMsg(String.format("%s left the game", auth.username()));
-        connections.broadcastAll(game.gameID(), ctx, notification);
     }
-    private void resign(WsMessageContext ctx, AuthData auth, GameData game){
-        if(auth.username().equals(game.whiteUsername())){
+    private void resign(WsMessageContext ctx, AuthData auth, GameData game) {
+        if (auth.username().equals(game.whiteUsername())) {
             if (resignedGames.contains(game.gameID())) {
                 errorCatcher(ctx, "Error: game already ended");
                 return;
@@ -114,9 +116,8 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
             resignedGames.add(game.gameID());
             ServerMessage notification = new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION);
             notification.setMsg(String.format("%s resigned the game", auth.username()));
-            connections.broadcastAll(game.gameID(), ctx, notification);
-        }
-        else if(auth.username().equals(game.blackUsername())){
+            connections.broadcastAll(game.gameID(), null, notification);
+        } else if (auth.username().equals(game.blackUsername())) {
             if (resignedGames.contains(game.gameID())) {
                 errorCatcher(ctx, "Error: game already ended");
                 return;
@@ -124,9 +125,8 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
             resignedGames.add(game.gameID());
             ServerMessage notification = new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION);
             notification.setMsg(String.format("%s resigned the game", auth.username()));
-            connections.broadcastAll(game.gameID(), ctx, notification);
-        }
-        else{
+            connections.broadcastAll(game.gameID(), null, notification);
+        } else {
             errorCatcher(ctx, "Error: only players can resign");
         }
     }
