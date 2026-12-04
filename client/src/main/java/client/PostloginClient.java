@@ -188,10 +188,6 @@ public class PostloginClient {
                 int id = numberedGames.get(index).gameID();
                 GameplayClient client = new GameplayClient(serverFacade.getServerUrl(), authToken, id, null);
                 client.run();
-                //board drawing -- to be replaced
-                //chess.ChessBoard board = new chess.ChessBoard();
-                //board.resetBoard();
-                //ChessBoardDisplay.printDefaultBoard(board, null);
 
                 return ("Successfully joined game " + tokens[1] + " as observer");
             } catch (Exception error) {
