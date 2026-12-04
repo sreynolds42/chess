@@ -1,15 +1,14 @@
+
 package server;
 
 import com.google.gson.Gson;
 import io.javalin.http.Context;
 import java.util.Map;
 import io.javalin.*;
-import io.javalin.websocket.WsMessageContext;
-import io.javalin.websocket.WsMessageHandler;
-import org.jetbrains.annotations.NotNull;
-import server.websocket.WebSocketHandler;
 import service.*;
 import dataaccess.*;
+import server.websocket.ConnectionManager;
+import server.websocket.WebSocketHandler;
 
 public class Server {
 
@@ -30,7 +29,6 @@ public class Server {
             throw new RuntimeException("Failed to initialize database", exception);
         }
 
-
         javalin = Javalin.create(config -> config.staticFiles.add("web"));
 
         javalin.delete("/db", this::clear);
@@ -40,21 +38,17 @@ public class Server {
         javalin.get("/game", this::listGames);
         javalin.post("/game", this::createGame);
         javalin.put("/game", this::joinGame);
-        // this is from the websocket mastery ls
+
+        // WebSocket setup
+        ConnectionManager connections = new ConnectionManager();
+        WebSocketHandler webSocketHandler =
+                new WebSocketHandler(connections, authDAO, gameDAO);
+
         javalin.ws("/ws", ws -> {
-            ws.onConnect(ctx -> {
-                ctx.enableAutomaticPings();
-                System.out.println("WebSocket connected");
-            });
-            // put Gson to Jason in here
-            ws.onMessage(ctx -> getWsMessageHandler(ctx));
-            ws.onClose(ctx -> System.out.println("WebSocket closed"));
+            ws.onConnect(webSocketHandler::handleConnect);
+            ws.onMessage(webSocketHandler::handleMessage);
+            ws.onClose(webSocketHandler::handleClose);
         });
-    }
-    @NotNull
-    private void getWsMessageHandler(WsMessageContext ctx){
-        var response = Map.of("response", ctx.message());
-        ctx.send(new Gson().toJson(response));
     }
 
     private void clear(Context ctx) {
@@ -162,6 +156,4 @@ public class Server {
     public void stop() {
         javalin.stop();
     }
-
-
 }
