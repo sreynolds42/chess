@@ -76,7 +76,24 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
 
     // actions
     private void connect(WsMessageContext ctx, AuthData auth, GameData game){
+        //FIX THIS ONE
+        connections.add(ctx, auth.username(), game.gameID());
 
+        ServerMessage loadGame = new ServerMessage(ServerMessage.ServerMessageType.LOAD_GAME);
+        loadGame.setGame(game.game());
+        connections.send(ctx, loadGame);
+
+        String role = "observer";
+        if(auth.username().equals(game.whiteUsername())){
+            role = "WHITE";
+        }
+        else if(auth.username().equals(game.blackUsername())){
+            role = "BLACK";
+        }
+
+        ServerMessage notification = new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION);
+        notification.setMsg(String.format("%s joined the game as %s", auth.username(), role));
+        connections.broadcastAll(game.gameID(), ctx, notification);
     }
     private void makeMove(WsMessageContext ctx, AuthData auth, GameData game, ChessMove move){
         if(resignedGames.contains(game.gameID())){
