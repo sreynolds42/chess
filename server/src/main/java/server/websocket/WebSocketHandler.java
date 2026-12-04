@@ -74,16 +74,61 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         }
     }
 
+    // actions
     private void connect(WsMessageContext ctx, AuthData auth, GameData game){
 
     }
     private void makeMove(WsMessageContext ctx, AuthData auth, GameData game, ChessMove move){
-
+        if(resignedGames.contains(game)){
+            errorCatcher(ctx, "Error: Game already ended");
+        }
     }
     private void leave(WsMessageContext ctx, AuthData auth, GameData game){
+        if(auth.username().equals(game.whiteUsername())){
+            try {
+                gameDAO.updateGame(new GameData(game.gameID(), null, game.blackUsername(), game.gameName(), game.game()));
+                connections.remove(ctx);
+            } catch (DataAccessException error) {
+                throw new RuntimeException("Error: Leave failed");
+            }
+        }
+        else if(auth.username().equals(game.blackUsername())){
+            try {
+                gameDAO.updateGame(new GameData(game.gameID(), game.whiteUsername(), null, game.gameName(), game.game()));
+                connections.remove(ctx);
+            } catch (DataAccessException error) {
+                throw new RuntimeException("Error: Leave failed");
+            }
+        }
 
+        ServerMessage notification = new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION);
+        notification.setMsg(String.format("%s left the game", auth.username()));
+        connections.broadcastAll(game.gameID(), ctx, notification);
     }
     private void resign(WsMessageContext ctx, AuthData auth, GameData game){
-
+        if(auth.username().equals(game.whiteUsername())){
+            if (resignedGames.contains(game.gameID())) {
+                errorCatcher(ctx, "Error: game already ended");
+                return;
+            }
+            try {
+                gameDAO.updateGame(new GameData(game.gameID(), null, game.blackUsername(), game.gameName(), game.game()));
+                connections.remove(ctx);
+            } catch (DataAccessException error) {
+                throw new RuntimeException("Error: Leave failed");
+            }
+        }
+        else if(auth.username().equals(game.blackUsername())){
+            if (resignedGames.contains(game.gameID())) {
+                errorCatcher(ctx, "Error: game already ended");
+                return;
+            }
+            try {
+                gameDAO.updateGame(new GameData(game.gameID(), game.whiteUsername(), null, game.gameName(), game.game()));
+                connections.remove(ctx);
+            } catch (DataAccessException error) {
+                throw new RuntimeException("Error: Leave failed");
+            }
+        }
     }
 }
