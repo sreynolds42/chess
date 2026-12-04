@@ -33,11 +33,18 @@ public class GameplayClient implements WebsocketFacade.ServerMessageListener {
             if (line.isEmpty()) {
                 continue;
             }
-            System.out.println(evaluate(line));
+            String result = evaluate(line, scanner);
+            if (!result.isEmpty()) {
+                System.out.println(result);
+            }
         }
     }
 
     public String evaluate(String input) {
+        return evaluate(input, null);
+    }
+
+    private String evaluate(String input, Scanner scanner) {
         String[] tokens = input.split("\\s+");
         String cmd = tokens[0].toLowerCase();
         String helpText =
@@ -51,7 +58,7 @@ public class GameplayClient implements WebsocketFacade.ServerMessageListener {
         if (cmd.equals("help")) {
             return helpText;
         } else if (cmd.equals("redraw")) {
-            if (currentGame != null) {
+            if (currentGame != null && currentGame.getBoard() != null) {
                 ChessBoardDisplay.printDefaultBoard(currentGame.getBoard(), playerColor);
             }
             return "";
@@ -60,9 +67,11 @@ public class GameplayClient implements WebsocketFacade.ServerMessageListener {
             running = false;
             return "Left the game.";
         } else if (cmd.equals("resign")) {
-            Scanner confirmScanner = new Scanner(System.in);
+            if (scanner == null) {
+                return "Confirmation required to resign.";
+            }
             System.out.print("Are you sure you want to resign? (yes/no): ");
-            String answer = confirmScanner.nextLine().trim().toLowerCase();
+            String answer = scanner.nextLine().trim().toLowerCase();
             if (answer.equals("yes") || answer.equals("y")) {
                 ws.resign(authToken, gameID);
                 return "Resignation sent.";
@@ -74,9 +83,15 @@ public class GameplayClient implements WebsocketFacade.ServerMessageListener {
             }
             ChessPosition start = parseSquare(tokens[1]);
             ChessPosition end = parseSquare(tokens[2]);
-            ChessPiece.PieceType promo = tokens.length == 4 ? parsePromotion(tokens[3]) : null;
             if (start == null || end == null) {
                 return "Invalid square. Use algebraic notation like e2 e4.";
+            }
+            ChessPiece.PieceType promo = null;
+            if (tokens.length == 4) {
+                promo = parsePromotion(tokens[3]);
+                if (promo == null) {
+                    return "Invalid promotion piece.";
+                }
             }
             ws.makeMove(authToken, gameID, new ChessMove(start, end, promo));
             return "";
@@ -100,7 +115,7 @@ public class GameplayClient implements WebsocketFacade.ServerMessageListener {
         if (message.getServerMessageType() == ServerMessage.ServerMessageType.LOAD_GAME) {
             this.currentGame = message.getGame();
             System.out.println();
-            if (currentGame != null) {
+            if (currentGame != null && currentGame.getBoard() != null) {
                 ChessBoardDisplay.printDefaultBoard(currentGame.getBoard(), playerColor);
             }
             System.out.print("[IN GAME] >>> ");
