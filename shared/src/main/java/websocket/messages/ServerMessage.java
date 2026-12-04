@@ -31,13 +31,29 @@ public class ServerMessage {
         return this.serverMessageType;
     }
 
-    public ChessGame getGame() {return game;}
-    public String getError() {return errorMessage;}
-    public String getMsg() {return message;}
+    public ChessGame getGame() {
+        return game;
+    }
 
-    public void setGame(ChessGame game) {this.game = game;}
-    public void setError(String error) {this.errorMessage = error;}
-    public void setMsg(String msg) {this.message = msg;}
+    public String getError() {
+        return errorMessage;
+    }
+
+    public String getMsg() {
+        return message;
+    }
+
+    public void setGame(ChessGame game) {
+        this.game = game;
+    }
+
+    public void setError(String error) {
+        this.errorMessage = error;
+    }
+
+    public void setMsg(String msg) {
+        this.message = msg;
+    }
 
     @Override
     public boolean equals(Object o) {
@@ -57,3 +73,4 @@ public class ServerMessage {
     public int hashCode() {
         return Objects.hash(getServerMessageType(), game, errorMessage, message);
     }
+}
