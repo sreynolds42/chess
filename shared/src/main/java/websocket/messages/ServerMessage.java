@@ -11,7 +11,7 @@ import java.util.Objects;
  * methods.
  */
 public class ServerMessage {
-    ServerMessageType serverMessageType;
+    private ServerMessageType serverMessageType;
 
     private ChessGame game;
     private String errorMessage;
@@ -53,6 +53,10 @@ public class ServerMessage {
 
     public void setMsg(String msg) {
         this.message = msg;
+    }
+
+    public void setServerMessageType(ServerMessageType type) {
+        this.serverMessageType = type;
     }
 
     @Override
