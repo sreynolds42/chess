@@ -95,6 +95,10 @@ public class ServerFacade {
         }
 
     }
+    // for phase 6
+    public String getServerUrl() {
+        return serverUrl;
+    }
     // clear for tests
     public void clear() throws Exception {
         makeRequest("DELETE", "/db", null, null, null);
