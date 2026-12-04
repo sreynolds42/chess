@@ -1,3 +1,4 @@
+
 package server.websocket;
 
 import chess.*;
@@ -21,14 +22,7 @@ public class ConnectionManager {
     private final Map<Integer, Set<WsContext>> gameConnections = new ConcurrentHashMap<>();
 
     public static Gson createGson() {
-        GsonBuilder builder = new GsonBuilder();
-        builder.registerTypeAdapter(ChessGame.class, (com.google.gson.JsonDeserializer<ChessGame>) (json, type, ctx) ->
-                ctx.deserialize(json, ChessGame.class));
-        builder.registerTypeAdapter(ChessBoard.class, (com.google.gson.JsonDeserializer<ChessBoard>) (json, type, ctx) ->
-                ctx.deserialize(json, ChessBoard.class));
-        builder.registerTypeAdapter(ChessPiece.class, (com.google.gson.JsonDeserializer<ChessPiece>) (json, type, ctx) ->
-                ctx.deserialize(json, ChessPiece.class));
-        return builder.create();
+        return new GsonBuilder().create();
     }
 
     public void add(WsContext connection, String visitorName, int id) {
