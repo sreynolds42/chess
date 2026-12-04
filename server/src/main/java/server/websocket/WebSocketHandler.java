@@ -96,9 +96,73 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         connections.broadcastAll(game.gameID(), ctx, notification);
     }
     private void makeMove(WsMessageContext ctx, AuthData auth, GameData game, ChessMove move){
+        //FIX THIS ONE TOO
         if(resignedGames.contains(game.gameID())){
             errorCatcher(ctx, "Error: Game already ended");
             return;
+        }
+
+        var chessGame = game.game();
+        if(chessGame.isInCheckmate(chess.ChessGame.TeamColor.WHITE)
+                || chessGame.isInCheckmate(chess.ChessGame.TeamColor.BLACK)
+                || chessGame.isInStalemate(chess.ChessGame.TeamColor.WHITE)
+                || chessGame.isInStalemate(chess.ChessGame.TeamColor.BLACK)){
+            errorCatcher(ctx, "Error: Game already ended");
+            return;
+        }
+
+        chess.ChessGame.TeamColor playerColor = null;
+        if(auth.username().equals(game.whiteUsername())){
+            playerColor = chess.ChessGame.TeamColor.WHITE;
+        }
+        else if(auth.username().equals(game.blackUsername())){
+            playerColor = chess.ChessGame.TeamColor.BLACK;
+        }
+
+        if(playerColor == null){
+            errorCatcher(ctx, "Error: observers cannot make moves");
+            return;
+        }
+        if(chessGame.getTeamTurn() != playerColor){
+            errorCatcher(ctx, "Error: not your turn");
+            return;
+        }
+
+        try {
+            chessGame.makeMove(move);
+            gameDAO.updateGame(new GameData(game.gameID(), game.whiteUsername(), game.blackUsername(), game.gameName(), chessGame));
+        } catch (Exception error) {
+            errorCatcher(ctx, "Error: " + error.getMessage());
+            return;
+        }
+
+        ServerMessage loadGame = new ServerMessage(ServerMessage.ServerMessageType.LOAD_GAME);
+        loadGame.setGame(chessGame);
+        connections.broadcastAll(game.gameID(), null, loadGame);
+
+        ServerMessage moveNotification = new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION);
+        moveNotification.setMsg(String.format("%s moved %s", auth.username(), move));
+        connections.broadcastAll(game.gameID(), ctx, moveNotification);
+
+        var opponent = chess.ChessGame.TeamColor.WHITE;
+        if(playerColor == chess.ChessGame.TeamColor.WHITE){
+            opponent = chess.ChessGame.TeamColor.BLACK;
+        }
+
+        if(chessGame.isInCheckmate(opponent)){
+            ServerMessage statusNotification = new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION);
+            statusNotification.setMsg(String.format("%s is in checkmate", opponent));
+            connections.broadcastAll(game.gameID(), null, statusNotification);
+        }
+        else if(chessGame.isInStalemate(opponent)){
+            ServerMessage statusNotification = new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION);
+            statusNotification.setMsg("Game ended in stalemate");
+            connections.broadcastAll(game.gameID(), null, statusNotification);
+        }
+        else if(chessGame.isInCheck(opponent)){
+            ServerMessage statusNotification = new ServerMessage(ServerMessage.ServerMessageType.NOTIFICATION);
+            statusNotification.setMsg(String.format("%s is in check", opponent));
+            connections.broadcastAll(game.gameID(), null, statusNotification);
         }
     }
     private void leave(WsMessageContext ctx, AuthData auth, GameData game){
