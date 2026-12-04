@@ -14,8 +14,8 @@ public class ServerMessage {
     ServerMessageType serverMessageType;
 
     private ChessGame game;
-    private String error;
-    private String msg;
+    private String errorMessage;
+    private String message;
 
     public enum ServerMessageType {
         LOAD_GAME,
@@ -32,12 +32,12 @@ public class ServerMessage {
     }
 
     public ChessGame getGame() {return game;}
-    public String getError() {return error;}
-    public String getMsg() {return msg;}
+    public String getError() {return errorMessage;}
+    public String getMsg() {return message;}
 
     public void setGame(ChessGame game) {this.game = game;}
-    public void setError(String error) {this.error = error;}
-    public void setMsg(String msg) {this.msg = msg;}
+    public void setError(String error) {this.errorMessage = error;}
+    public void setMsg(String msg) {this.message = msg;}
 
     @Override
     public boolean equals(Object o) {
