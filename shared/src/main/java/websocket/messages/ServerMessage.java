@@ -35,6 +35,10 @@ public class ServerMessage {
     public String getError() {return error;}
     public String getMsg() {return msg;}
 
+    public void setGame(ChessGame game) {this.game = game;}
+    public void setError(String error) {this.error = error;}
+    public void setMsg(String msg) {this.msg = msg;}
+
     @Override
     public boolean equals(Object o) {
         if (this == o) {
