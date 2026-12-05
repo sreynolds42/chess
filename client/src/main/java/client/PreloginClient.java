@@ -24,12 +24,13 @@ public class PreloginClient {
 
             //in order to avoid errors being thrown if the input is garblediegook
             try {
-                String result = evaluate(userInput);
-                if (!result.equals("quit") && !result.equals("help") && !result.isEmpty()) {
-                    System.out.println(result);
+                String output = evaluate(userInput);
+                if (!output.equals("quit") && !output.equals("help") && !output.isEmpty()) {
+                    System.out.println(output);
                 }
-            } catch (Exception error) {
-                System.out.println(error.getMessage());
+            } catch (Exception issue) {
+                // try catch is being caught as duped
+                System.out.println(issue.getMessage());
             }
         }
     }
